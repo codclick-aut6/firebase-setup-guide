@@ -36,3 +36,20 @@ describe("15-day window in the actual database", () => {
     });
   }
 });
+
+describe("Minimum order value combines with purchase validity", () => {
+  it("keeps a R$40 minimum before the 15% discount", async () => {
+    const { data, error } = await supabase.rpc("coupon_order_meets_minimum", {
+      p_discounted_subtotal: 34, p_discount: 6, p_minimum: 40,
+    });
+    strictEqual(error, null);
+    strictEqual(data, true);
+  });
+  it("blocks an order below the configured R$40 minimum", async () => {
+    const { data, error } = await supabase.rpc("coupon_order_meets_minimum", {
+      p_discounted_subtotal: 33.15, p_discount: 5.85, p_minimum: 40,
+    });
+    strictEqual(error, null);
+    strictEqual(data, false);
+  });
+});

@@ -58,7 +58,7 @@
 - [x] Mostrar categorias após os nomes dos produtos no modal de cupons e adicionar Selecionar Todos/Nenhum às listas múltiplas.
 - [x] Coletar dados de dispositivo (eventos e pedidos) e aba Dispositivos em Marketing Metrics.
 
-- [ ] Adicionar validade de cupom pela última compra, uso único definitivo e validação segura na finalização.
-- [ ] Adicionar controles no cadastro de cupons e testar regras de 15 dias, renovação, uso único e mínimo.
-- [ ] Configurar AVALIEI15 — depende da definição do benefício e valor pelo usuário.
-- [ ] Configurar AVALIEI15 com desconto percentual de 15%, preservando escolha de benefício para novos cupons.
+- [x] Adicionar validade de cupom pela última compra, uso único definitivo e validação segura na finalização.
+- [x] Adicionar controles no cadastro de cupons e testar regras de 15 dias, renovação, uso único e mínimo.
+- [x] Configurar AVALIEI15 com desconto percentual de 15%, preservando escolha de benefício para novos cupons; mínimo não definido e datas gerais até 31/12/2099.
+- [ ] Conferir edição e resgate na conta real — bloqueado: Supabase externo não permite obter sessão autenticada nesta prévia; aviso deslogado e cálculos reais verificados.

@@ -1578,6 +1578,14 @@ export type Database = {
         }
         Returns: Json
       }
+      coupon_order_meets_minimum: {
+        Args: {
+          p_discount: number
+          p_discounted_subtotal: number
+          p_minimum: number
+        }
+        Returns: boolean
+      }
       coupon_purchase_window: {
         Args: {
           p_days: number
