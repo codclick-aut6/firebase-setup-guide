@@ -212,6 +212,31 @@ export type Database = {
         }
         Relationships: []
       }
+      coupon_lifetime_redemptions: {
+        Row: {
+          coupon_code: string
+          created_at: string
+          order_id: string
+          phone_key: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          coupon_code: string
+          created_at?: string
+          order_id: string
+          phone_key: string
+          user_id: string
+        }
+        Update: {
+          coupon_code?: string
+          created_at?: string
+          order_id?: string
+          phone_key?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       cupons: {
         Row: {
           ativo: boolean | null
@@ -230,6 +255,7 @@ export type Database = {
           usos: number | null
           usos_por_usuario: number | null
           utm_campaign: string | null
+          validade_apos_ultima_compra_dias: number | null
           valor: number
           valor_minimo_pedido: number | null
         }
@@ -251,6 +277,7 @@ export type Database = {
           usos?: number | null
           usos_por_usuario?: number | null
           utm_campaign?: string | null
+          validade_apos_ultima_compra_dias?: number | null
           valor: number
           valor_minimo_pedido?: number | null
         }
@@ -271,6 +298,7 @@ export type Database = {
           usos?: number | null
           usos_por_usuario?: number | null
           utm_campaign?: string | null
+          validade_apos_ultima_compra_dias?: number | null
           valor?: number
           valor_minimo_pedido?: number | null
         }
@@ -1542,6 +1570,23 @@ export type Database = {
       }
     }
     Functions: {
+      check_relative_coupon_for_user: {
+        Args: {
+          p_coupon_id: string
+          p_exclude_order?: string
+          p_user_id: string
+        }
+        Returns: Json
+      }
+      coupon_purchase_window: {
+        Args: {
+          p_days: number
+          p_last_purchase: string
+          p_now: string
+          p_used: boolean
+        }
+        Returns: Json
+      }
       decrement_menu_item_stock: {
         Args: { _item_id: string; _qty: number }
         Returns: undefined
@@ -1781,6 +1826,7 @@ export type Database = {
               unique_visitors: number
             }[]
           }
+      validate_relative_coupon: { Args: { p_coupon_id: string }; Returns: Json }
       whatsapp_consume_challenge: {
         Args: { p_code_hash: string; p_id: string; p_purpose: string }
         Returns: {
