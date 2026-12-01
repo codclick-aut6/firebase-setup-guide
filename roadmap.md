@@ -57,3 +57,7 @@
 - [x] Adicionar controles separados para os tamanhos das fontes do canhoto.
 - [x] Mostrar categorias após os nomes dos produtos no modal de cupons e adicionar Selecionar Todos/Nenhum às listas múltiplas.
 - [x] Coletar dados de dispositivo (eventos e pedidos) e aba Dispositivos em Marketing Metrics.
+
+- [ ] Adicionar validade de cupom pela última compra, uso único definitivo e validação segura na finalização.
+- [ ] Adicionar controles no cadastro de cupons e testar regras de 15 dias, renovação, uso único e mínimo.
+- [ ] Configurar AVALIEI15 — depende da definição do benefício e valor pelo usuário.
