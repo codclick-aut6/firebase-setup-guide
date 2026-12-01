@@ -3,6 +3,8 @@ import { useCart } from "@/contexts/CartContext";
 import { supabase } from "@/integrations/supabase/client";
 import { getUtmParams } from "@/utils/utmCapture";
 import { toast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
+import { validateRelativeCoupon, getRelativeCouponBlockMessage } from "@/services/couponEligibilityService";
 
 const DONE_KEY = "auto_coupon_done";
 
@@ -10,9 +12,10 @@ const DONE_KEY = "auto_coupon_done";
 export default function AutoCouponApplier() {
   const { appliedCoupon, setAppliedCoupon } = useCart();
   const ran = useRef(false);
+  const { currentUser, loading } = useAuth();
 
   useEffect(() => {
-    if (ran.current) return;
+    if (loading || ran.current) return;
     ran.current = true;
 
     const search = new URLSearchParams(window.location.search);
@@ -29,10 +32,10 @@ export default function AutoCouponApplier() {
       let data: any[] | null = null;
       if (urlCode) {
         ({ data } = await supabase.from("cupons" as any).select("*").eq("ativo", true).ilike("nome", urlCode).limit(1) as any);
-      } else {
-        ({ data } = await supabase.from("cupons" as any).select("*").eq("ativo", true).ilike("utm_campaign", campaign!).limit(1) as any);
+      } else if (campaign) {
+        ({ data } = await supabase.from("cupons" as any).select("*").eq("ativo", true).ilike("utm_campaign", campaign).limit(1) as any);
         if (!data?.length) {
-          ({ data } = await supabase.from("cupons" as any).select("*").eq("ativo", true).ilike("nome", campaign!).limit(1) as any);
+          ({ data } = await supabase.from("cupons" as any).select("*").eq("ativo", true).ilike("nome", campaign).limit(1) as any);
         }
       }
       const c = (data as any[])?.[0];
@@ -50,6 +53,16 @@ export default function AutoCouponApplier() {
       }
       if (appliedCoupon?.id === c.id) return;
 
+      const validation = await validateRelativeCoupon(c, currentUser);
+      if (!validation.eligible) {
+        if (validation.reason === "login_required") {
+          ran.current = false;
+          sessionStorage.removeItem(DONE_KEY);
+        }
+        toast({ title: "Cupom indisponível", description: getRelativeCouponBlockMessage(validation.reason), variant: "destructive" });
+        return;
+      }
+
       setAppliedCoupon({
         id: c.id,
         nome: c.nome,
@@ -63,6 +76,8 @@ export default function AutoCouponApplier() {
         produtos_requeridos: c.produtos_requeridos ?? null,
         produto_brinde: c.produto_brinde ?? null,
         primeira_compra_apenas: c.primeira_compra_apenas ?? false,
+        validade_apos_ultima_compra_dias: c.validade_apos_ultima_compra_dias ?? null,
+        validade_cliente_ate: validation.expires_at ?? null,
         valor_minimo_pedido: Number(c.valor_minimo_pedido) || 0,
       } as any);
       toast({
@@ -72,7 +87,7 @@ export default function AutoCouponApplier() {
       });
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [loading, currentUser]);
 
   return null;
 }

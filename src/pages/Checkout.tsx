@@ -47,7 +47,7 @@ import { useStoreOpen } from "@/hooks/useStoreOpen";
 import { useUserRole } from "@/hooks/useUserRole";
 import StoreClosedBanner from "@/components/StoreClosedBanner";
 import { dismissPromoRequirementsToast, showPromoRequirementsToast } from "@/utils/promoRequirementsToast";
-import { getFirstPurchaseCouponBlockMessage, validateFirstPurchaseCoupon } from "@/services/couponEligibilityService";
+import { getFirstPurchaseCouponBlockMessage, validateFirstPurchaseCoupon, validateRelativeCoupon, getRelativeCouponBlockMessage } from "@/services/couponEligibilityService";
 import { getOrderItemDisplayName } from "@/utils/orderItemDisplay";
 
 const Checkout = () => {
@@ -609,11 +609,17 @@ const handleSubmit = async (e: React.FormEvent) => {
   if (appliedCoupon) {
     const { data: freshCoupon, error: couponRefreshError } = await supabase
       .from("cupons" as any)
-      .select("id, nome, primeira_compra_apenas")
+      .select("id, nome, primeira_compra_apenas, validade_apos_ultima_compra_dias")
       .eq("id", appliedCoupon.id)
       .maybeSingle();
 
     const couponForValidation = (freshCoupon as any) || appliedCoupon;
+    const relativeValidation = await validateRelativeCoupon(couponForValidation, currentUser);
+    if (!relativeValidation.eligible) {
+      setAppliedCoupon(null);
+      toast({ title: "Cupom removido", description: getRelativeCouponBlockMessage(relativeValidation.reason), variant: "destructive" });
+      return;
+    }
     if (couponRefreshError || couponForValidation?.primeira_compra_apenas) {
       const validation = couponRefreshError
         ? { eligible: false, reason: "validation_error" as const, hasPreviousPurchase: false }
@@ -1016,7 +1022,7 @@ const proceedWithOrder = async () => {
 
 
     // Registrar uso do cupom via Edge Function (usa service role para bypass de RLS)
-    if (appliedCoupon) {
+    if (appliedCoupon && appliedCoupon.validade_apos_ultima_compra_dias == null) {
       console.log("[CHECKOUT] Chamando Edge Function para registrar uso do cupom...");
       try {
         const { data: registroData, error: registroError } = await supabase.functions.invoke(

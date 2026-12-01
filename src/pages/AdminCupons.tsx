@@ -65,6 +65,7 @@ type Cupom = {
   produtos_requeridos?: ProdutoRef[] | null;
   produto_brinde?: ProdutoRef | null;
   primeira_compra_apenas?: boolean;
+  validade_apos_ultima_compra_dias?: number | null;
 };
 
 const initialForm: Partial<Cupom> = {
@@ -81,6 +82,7 @@ const initialForm: Partial<Cupom> = {
   produtos_requeridos: [],
   produto_brinde: null,
   primeira_compra_apenas: false,
+  validade_apos_ultima_compra_dias: null,
 };
 
 export default function AdminCupons() {
@@ -195,10 +197,17 @@ export default function AdminCupons() {
     }
 
 
+    if (form.validade_apos_ultima_compra_dias != null && (!Number.isInteger(form.validade_apos_ultima_compra_dias) || form.validade_apos_ultima_compra_dias < 1 || form.validade_apos_ultima_compra_dias > 3650)) {
+      toast({ title: "Validade inválida", description: "Informe de 1 a 3650 dias após a última compra.", variant: "destructive" });
+      return;
+    }
+
     setLoading(true);
 
     const payload = {
       ...form,
+      usos_por_usuario: form.validade_apos_ultima_compra_dias != null ? 1 : form.usos_por_usuario,
+      primeira_compra_apenas: form.validade_apos_ultima_compra_dias != null ? false : form.primeira_compra_apenas,
       // Para compre_e_ganhe, valor pode ser 0 (não é usado para desconto monetário)
       valor: form.tipo === "frete_gratis" || form.tipo === "compre_e_ganhe" ? 0 : (form.valor || 0),
     };
@@ -933,6 +942,7 @@ export default function AdminCupons() {
               <Label>Usos por Usuário</Label>
               <Input
                 type="number"
+                disabled={form.validade_apos_ultima_compra_dias != null}
                 value={form.usos_por_usuario || ""}
                 onChange={(e) =>
                   setForm({
@@ -969,9 +979,25 @@ export default function AdminCupons() {
                 Também funciona o link direto <code>?cupom={form.nome || "CODIGO"}</code>.
               </p>
             </div>
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <Switch id="relative-coupon" checked={form.validade_apos_ultima_compra_dias != null}
+                  onCheckedChange={(checked) => setForm({ ...form, validade_apos_ultima_compra_dias: checked ? 15 : null, ...(checked ? { usos_por_usuario: 1, primeira_compra_apenas: false } : {}) })} />
+                <Label htmlFor="relative-coupon">Validade após a última compra</Label>
+              </div>
+              {form.validade_apos_ultima_compra_dias != null && (
+                <div className="space-y-2">
+                  <Label htmlFor="relative-coupon-days">Dias após a última compra</Label>
+                  <Input id="relative-coupon-days" type="number" min={1} max={3650} step={1} value={form.validade_apos_ultima_compra_dias}
+                    onChange={(e) => setForm({ ...form, validade_apos_ultima_compra_dias: Number(e.target.value) })} />
+                  <p className="text-xs text-muted-foreground">Uso único definitivo por cliente. Uma nova compra renova o prazo apenas enquanto o cupom não tiver sido usado. O mínimo do pedido e as datas gerais também se aplicam.</p>
+                </div>
+              )}
+            </div>
             <div className="flex items-center space-x-2">
               <Switch
                 checked={form.primeira_compra_apenas || false}
+                disabled={form.validade_apos_ultima_compra_dias != null}
                 onCheckedChange={(checked) =>
                   setForm({ ...form, primeira_compra_apenas: checked })
                 }
@@ -1077,6 +1103,9 @@ export default function AdminCupons() {
                 <p className="text-xs font-semibold text-primary bg-primary/10 rounded px-2 py-1 inline-block">
                   ⭐ Válido apenas para primeira compra
                 </p>
+              )}
+              {c.validade_apos_ultima_compra_dias != null && (
+                <p className="text-xs font-semibold text-primary">{c.validade_apos_ultima_compra_dias} dias após a última compra · uso único definitivo</p>
               )}
               <p className="text-xs text-gray-500">
                 Validade: {format(new Date(c.data_inicio), "dd/MM/yyyy")} -{" "}

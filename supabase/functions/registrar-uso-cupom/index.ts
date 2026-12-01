@@ -1,9 +1,6 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { z } from "npm:zod@3";
 
 interface RequestBody {
   cupom_id: string;
@@ -18,9 +15,10 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!supabaseUrl || !supabaseAnonKey || !supabaseServiceKey) throw new Error("Configuração indisponível");
 
     // Require authenticated caller — prevents anonymous coupon-usage tampering.
     const authHeader = req.headers.get("Authorization");
@@ -46,7 +44,9 @@ Deno.serve(async (req) => {
     // Service-role client for privileged writes (RLS bypass).
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    const body: RequestBody = await req.json();
+    const parsed = z.object({ cupom_id: z.string().uuid(), firebase_id: z.string().max(128).nullish(), pedido_id: z.string().uuid().nullish() }).safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return new Response(JSON.stringify({ success: false, error: "Dados do cupom ou pedido inválidos" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const body = parsed.data;
     const { cupom_id, firebase_id, pedido_id } = body;
 
     // Bind coupon usage to the authenticated user; ignore any firebase_id claim
@@ -87,6 +87,16 @@ Deno.serve(async (req) => {
     }
 
     console.log("[registrar-uso-cupom] Cupom atual:", cupom);
+
+    // Relative coupons are consumed atomically by the order trigger, including
+    // callers on an older frontend. Never increment or redeem them a second time.
+    if (cupom.validade_apos_ultima_compra_dias != null) {
+      const { data: redemption } = await supabase.from("coupon_lifetime_redemptions")
+        .select("order_id").eq("order_id", pedido_id || "00000000-0000-0000-0000-000000000000")
+        .eq("user_id", callerUserId).eq("coupon_code", cupom.nome.trim().toUpperCase()).maybeSingle();
+      return new Response(JSON.stringify(redemption ? { success: true, already_registered: true, usos: cupom.usos } : { success: false, error: "Uso deste cupom deve ser registrado junto ao pedido" }),
+        { status: redemption ? 200 : 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
     // 2. Incrementar usos
     const novosUsos = (cupom.usos || 0) + 1;

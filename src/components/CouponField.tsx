@@ -11,7 +11,7 @@ import { formatCurrency } from "@/lib/utils";
 import { trackCheckoutEvent } from "@/services/checkoutEventService";
 import { showPromoRequirementsToast, dismissPromoRequirementsToast } from "@/utils/promoRequirementsToast";
 import GiftOptionsPicker from "@/components/GiftOptionsPicker";
-import { getFirstPurchaseCouponBlockMessage, validateFirstPurchaseCoupon } from "@/services/couponEligibilityService";
+import { getFirstPurchaseCouponBlockMessage, validateFirstPurchaseCoupon, validateRelativeCoupon, getRelativeCouponBlockMessage } from "@/services/couponEligibilityService";
 
 
 const computeDiscountValue = (cupom: any, cartTotal: number): number => {
@@ -69,6 +69,7 @@ const CouponField: React.FC = () => {
       const today = new Date();
       const dataInicio = new Date(cupomData.data_inicio);
       const dataFim = new Date(cupomData.data_fim);
+      dataFim.setHours(23, 59, 59, 999);
       if (today < dataInicio || today > dataFim) {
         logInvalid();
         toast({ title: "Cupom expirado", description: "Este cupom não está mais válido", variant: "destructive" });
@@ -97,7 +98,14 @@ const CouponField: React.FC = () => {
         }
       }
 
-      if (currentUser && cupomData.usos_por_usuario !== null && cupomData.usos_por_usuario !== undefined) {
+      const relativeValidation = await validateRelativeCoupon(cupomData, currentUser);
+      if (!relativeValidation.eligible) {
+        logInvalid();
+        toast({ title: "Cupom indisponível", description: getRelativeCouponBlockMessage(relativeValidation.reason), variant: "destructive" });
+        return;
+      }
+
+      if (cupomData.validade_apos_ultima_compra_dias == null && currentUser && cupomData.usos_por_usuario !== null && cupomData.usos_por_usuario !== undefined) {
         const { data: userData } = await supabase
           .from("users" as any)
           .select("id")
@@ -151,6 +159,8 @@ const CouponField: React.FC = () => {
         produtos_requeridos: cupomData.produtos_requeridos ?? null,
         produto_brinde: cupomData.produto_brinde ?? null,
         primeira_compra_apenas: cupomData.primeira_compra_apenas ?? false,
+        validade_apos_ultima_compra_dias: cupomData.validade_apos_ultima_compra_dias ?? null,
+        validade_cliente_ate: relativeValidation.expires_at ?? null,
         valor_minimo_pedido: Number(cupomData.valor_minimo_pedido) || 0,
       });
 
@@ -235,6 +245,9 @@ const CouponField: React.FC = () => {
             <Tag className="h-4 w-4" />
             <span className="font-medium">{appliedCoupon.nome}</span>
           </div>
+          {appliedCoupon.validade_cliente_ate && (
+            <p className="text-xs text-muted-foreground">Válido para você até {new Date(appliedCoupon.validade_cliente_ate).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })} · uso único</p>
+          )}
           <p className="text-green-600 text-xs">
             {appliedCoupon.tipo === "frete_gratis"
               ? "🚚 Frete Grátis"

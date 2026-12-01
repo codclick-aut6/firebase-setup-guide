@@ -42,6 +42,8 @@ interface AppliedCoupon {
   produtos_requeridos?: ProdutoRef[] | null;
   produto_brinde?: ProdutoRef | null;
   primeira_compra_apenas?: boolean | null;
+  validade_apos_ultima_compra_dias?: number | null;
+  validade_cliente_ate?: string | null;
   valor_minimo_pedido?: number | null;
   // Escolha do cliente quando produto_brinde.modo === "escolha" (legado — uma única escolha)
   brinde_escolhido?: { product_id: string; product_name: string } | null;

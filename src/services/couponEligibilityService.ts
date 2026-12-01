@@ -12,7 +12,33 @@ type AuthLikeUser = {
 type CouponLike = {
   id?: string | null;
   primeira_compra_apenas?: boolean | null;
+  validade_apos_ultima_compra_dias?: number | null;
 };
+
+type RelativeCouponReason = "eligible" | "login_required" | "already_used" | "no_previous_purchase" | "expired" | "unavailable" | "validation_error";
+export type RelativeCouponValidation = { eligible: boolean; reason: RelativeCouponReason; expires_at?: string | null };
+
+export async function validateRelativeCoupon(coupon: CouponLike, user: AuthLikeUser | null | undefined): Promise<RelativeCouponValidation> {
+  if (coupon.validade_apos_ultima_compra_dias == null) return { eligible: true, reason: "eligible" };
+  if (!user?.id && !user?.uid) return { eligible: false, reason: "login_required" };
+  if (!coupon.id) return { eligible: false, reason: "validation_error" };
+  const { data, error } = await supabase.rpc("validate_relative_coupon", { p_coupon_id: coupon.id });
+  if (error || !data || typeof data !== "object" || Array.isArray(data) || typeof data.eligible !== "boolean") {
+    return { eligible: false, reason: "validation_error" };
+  }
+  return data as RelativeCouponValidation;
+}
+
+export function getRelativeCouponBlockMessage(reason: RelativeCouponReason) {
+  switch (reason) {
+    case "login_required": return "Faça login para utilizar este cupom.";
+    case "already_used": return "Você já utilizou este cupom. Ele só pode ser usado uma vez, mesmo após novas compras.";
+    case "no_previous_purchase": return "Este cupom é exclusivo para clientes que já fizeram uma compra.";
+    case "expired": return "O prazo deste cupom após sua última compra terminou. Uma nova compra renova o prazo se você ainda não o utilizou.";
+    case "unavailable": return "Este cupom não está mais disponível.";
+    default: return "Não foi possível validar este cupom. Tente novamente.";
+  }
+}
 
 type ValidationReason = "eligible" | "not_first_purchase" | "login_required" | "validation_error";
 

@@ -61,3 +61,4 @@
 - [ ] Adicionar validade de cupom pela última compra, uso único definitivo e validação segura na finalização.
 - [ ] Adicionar controles no cadastro de cupons e testar regras de 15 dias, renovação, uso único e mínimo.
 - [ ] Configurar AVALIEI15 — depende da definição do benefício e valor pelo usuário.
+- [ ] Configurar AVALIEI15 com desconto percentual de 15%, preservando escolha de benefício para novos cupons.
