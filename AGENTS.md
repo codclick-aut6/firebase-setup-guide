@@ -39,3 +39,4 @@
 
 - On-demand marketing analysis uses the admin-gated SECURITY INVOKER `mkt_ai_summary` and the JWT-validated `marketing-ai-analysis` function; send aggregate reports server-side without customer lists, use public HTTPS destinations with no redirects, and never auto-retry deliveries to avoid duplicate analyses.
 - Marketing analysis performance changes belong in migrations (order date/status index and RPC timeout); log RPC failures server-side without reports or credentials, and verify upstream request limits separately because function settings cannot guarantee overriding them.
+- Marketing analysis requester identity comes from the verified JWT subject, its users profile and user_roles via the caller client; prefer super-admin and suppress internal WhatsApp emails, preventing spoofed contact or privileges.

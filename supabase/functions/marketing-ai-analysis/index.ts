@@ -2,6 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
 import { publicWebhookUrl, publicIpv4, deliverAnalysis } from './delivery.ts';
+import { buildRequester } from './requester.ts';
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
   const parsed = new Date(`${value}T00:00:00Z`);
@@ -34,6 +35,17 @@ Deno.serve(async req => {
     try { body = await req.json(); } catch { return json({ error: 'Dados inválidos.' }, 400); }
     const parsed = schema.safeParse(body);
     if (!parsed.success) return json({ error: 'Período ou filtros inválidos.', fields: parsed.error.flatten().fieldErrors }, 400);
+    // Resolve identity from the verified session, never from browser-supplied fields.
+    const userId = claims.claims.sub;
+    const [profileResult, rolesResult] = await Promise.all([
+      client.from('users').select('name,phone,email').eq('id', userId).maybeSingle(),
+      client.from('user_roles').select('role').eq('user_id', userId),
+    ]);
+    if (profileResult.error || rolesResult.error) return json({ error: 'Não foi possível consultar os dados do solicitante.' }, 500);
+    const roles = (rolesResult.data || []).map(row => row.role);
+    if (!roles.some(role => role === 'admin' || role === 'super-admin')) return json({ error: 'Apenas administradores podem enviar análises.' }, 403);
+    const solicitante = buildRequester(userId, profileResult.data, roles,
+      typeof claims.claims.email === 'string' ? claims.claims.email : null);
     const { data: rows, error: configError } = await client.from('configuracoes').select('chave,valor')
       .in('chave', ['webhook_analise_ia', 'comunicacao_instancia', 'comunicacao_apikey']);
     if (configError) return json({ error: 'Não foi possível consultar as configurações.' }, 500);
@@ -62,6 +74,7 @@ Deno.serve(async req => {
       event: 'marketing_analysis_requested', request_id: requestId, generated_at: new Date().toISOString(),
       empresa_id: company?.id ?? null, empresa_nome: company?.nome ?? null,
       instancia: config.get('comunicacao_instancia') ?? null, apikey: config.get('comunicacao_apikey') ?? null,
+      solicitante,
       report: summary,
     };
     try { await deliverAnalysis(url, payload); }
