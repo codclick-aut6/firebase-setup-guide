@@ -38,3 +38,4 @@
 - Marketing Metrics uses `marketingComparisonPeriod` for visits, bounce, sales, conversion, sessions and funnel comparisons: single calendar days use D-7, longer ranges use the preceding equal-length block, keeping dates and labels consistent without extra requests.
 
 - On-demand marketing analysis uses the admin-gated SECURITY INVOKER `mkt_ai_summary` and the JWT-validated `marketing-ai-analysis` function; send aggregate reports server-side without customer lists, use public HTTPS destinations with no redirects, and never auto-retry deliveries to avoid duplicate analyses.
+- Marketing analysis performance changes belong in migrations (order date/status index and RPC timeout); log RPC failures server-side without reports or credentials, and verify upstream request limits separately because function settings cannot guarantee overriding them.

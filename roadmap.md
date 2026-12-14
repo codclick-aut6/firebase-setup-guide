@@ -1,5 +1,9 @@
 # Análise de Marketing no n8n
 
+- [x] Registrar índice de data/status dos pedidos e timeout de 45 segundos da RPC em migração para clones.
+- [x] Publicar diagnóstico de falhas da consolidação; confirmar índice, timeout e acesso anônimo negado (HTTP 401); quatro testes da função aprovados e compilação sem erros. Base local pequena mantém varredura sequencial por escolha do planejador, sem comprovar ganho em produção.
+- [ ] Medir análise de 60 dias em produção — depende de sessão administrativa e dados do clone; timeout externo pode prevalecer sobre o ajuste da função.
+
 - [ ] Criar RPC compacta com dois períodos e permissões administrativas.
 - [ ] Adicionar webhook nas Configurações e envio administrativo seguro pelo painel.
 - [ ] Testar cálculos, permissões e acionamento em computador/celular.

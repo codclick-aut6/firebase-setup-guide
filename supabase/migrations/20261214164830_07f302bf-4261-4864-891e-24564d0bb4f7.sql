@@ -1,0 +1,2 @@
+CREATE INDEX IF NOT EXISTS idx_pedidos_data_criacao_status ON public.pedidos_sabor_delivery (data_criacao, status_atual);
+ALTER FUNCTION public.mkt_ai_summary(date, date, text, text, text, text, text) SET statement_timeout = '45s';

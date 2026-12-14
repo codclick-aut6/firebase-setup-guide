@@ -48,7 +48,13 @@ Deno.serve(async req => {
     } catch { return json({ error: 'Use um webhook HTTPS público válido nas Configurações.' }, 422); }
     // Use the caller's JWT, never a service-role bypass, for financial data.
     const { data: summary, error: summaryError } = await client.rpc('mkt_ai_summary', parsed.data);
-    if (summaryError || !summary) return json({ error: 'Não foi possível consolidar os dados. Confira o período e a RPC.' }, 400);
+    if (summaryError || !summary) {
+      // Keep diagnostics server-side; never log the report, JWT or webhook credentials.
+      console.error('[marketing-ai-analysis] Erro na RPC mkt_ai_summary:', summaryError ? {
+        code: summaryError.code, message: summaryError.message, hint: summaryError.hint,
+      } : { message: 'A RPC retornou um resumo vazio.' });
+      return json({ error: 'Não foi possível consolidar os dados. Confira o período e a RPC.' }, 400);
+    }
     const { data: company, error: companyError } = await client.from('empresa_info').select('id,nome').limit(1).maybeSingle();
     if (companyError) return json({ error: 'Não foi possível consultar a empresa.' }, 500);
     const requestId = crypto.randomUUID();
