@@ -1,5 +1,7 @@
 # Análise de Marketing no n8n
 
+- [ ] Enriquecer campanhas com mídia, brindes, CAC, ROAS e LTV:CAC; adicionar categorias, entrega/retirada, bairros e retenção de 30/60 dias nos dois períodos.
+- [ ] Validar os novos cálculos e a estrutura agregada no banco, sem expor clientes; conferir o recebimento real no n8n com sessão administrativa.
 - [x] Incluir `solicitante` com nome, WhatsApp, email real e papel resolvidos pela sessão; 10 testes aprovados, verificação Deno sem erros e função publicada; token inválido rejeitado com HTTP 401.
 - [ ] Conferir recebimento de `solicitante` no n8n com sessão administrativa real — depende de acesso autenticado.
 - [x] Registrar índice de data/status dos pedidos e timeout de 45 segundos da RPC em migração para clones.
