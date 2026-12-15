@@ -1,8 +1,7 @@
-import { isInternalEmail } from '../_shared/whatsappIdentity.ts';
-
 type Profile = { name: string | null; phone: string | null; email: string | null };
 
 const text = (value?: string | null) => value?.trim() || null;
+const isInternalEmail = (email?: string | null): boolean => Boolean(email?.toLowerCase().endsWith('@cliente.app'));
 const publicEmail = (value?: string | null) => isInternalEmail(text(value)) ? null : text(value);
 
 /** Only pass a verified JWT subject and roles read server-side for that subject. */
