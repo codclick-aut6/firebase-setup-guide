@@ -14,20 +14,20 @@ export function MarketingAnalysisButton({ from, to, source, campaign, locationFi
       const body = marketingAnalysisRequest(from!, to || from!, Intl.DateTimeFormat().resolvedOptions().timeZone, source, campaign, locationField, locationValue);
       const { data, error } = await supabase.functions.invoke('marketing-ai-analysis', { body });
       if (error) {
-        let message = 'Não foi possível enviar. Confira o webhook em Configurações e o fluxo no n8n.';
+        let message = 'Não foi possível enviar. Confira o webhook em Configurações.';
         if (error.context instanceof Response) {
           try { const failure = await error.context.json(); if (typeof failure.error === 'string') message = failure.error; } catch { /* retain safe message */ }
         }
         throw new Error(message);
       }
-      if (data?.sent !== true) throw new Error('O recebimento no n8n não foi confirmado.');
+      if (data?.sent !== true) throw new Error('O recebimento não foi confirmado pelo sistema.');
     },
     retry: false,
-    onSuccess: () => toast({ title: 'Dados enviados para análise', description: 'O n8n confirmou o recebimento. A análise será realizada pelo seu fluxo.' }),
+    onSuccess: () => toast({ title: 'Dados enviados para análise', description: 'Recebimento confirmado pelo sistema. O resultado da análise será enviada para o seu WhatsApp.' }),
     onError: (error: Error) => toast({ title: 'Não foi possível enviar', description: error.message, variant: 'destructive' }),
   });
   return <Button disabled={!from || mutation.isPending} onClick={() => mutation.mutate()} aria-busy={mutation.isPending}>
     {mutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-    {mutation.isPending ? 'Enviando análise...' : 'Analisar com IA'}
+    {mutation.isPending ? 'Enviando análise...' : 'Analisar Métricas'}
   </Button>;
 }
