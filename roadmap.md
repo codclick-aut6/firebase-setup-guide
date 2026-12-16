@@ -1,3 +1,10 @@
+# Detalhes de cadastros e cupons
+
+- [x] Abrir Novos Cadastros com nome, WhatsApp ou e-mail e data/hora, apenas sob demanda e com acesso administrativo.
+- [x] Abrir Descontos/Cupons com cliente, WhatsApp, pedido, data/hora, cupom e desconto registrado, preservando período e filtros.
+- [x] Validar 7 testes e apresentação com dados controlados em computador/celular, incluindo descontos de R$ 15,47 e zero, totais e paginação; build OK.
+- [ ] Conferir os dois modais com sessão administrativa real — bloqueado: o Supabase externo não permite obter sessão nesta prévia.
+
 # Análise de Marketing no n8n
 
 - [x] Enriquecer campanhas com mídia, brindes, CAC, ROAS e LTV:CAC; adicionar categorias, entrega/retirada, bairros e retenção de 30/60 dias nos dois períodos; migração e verificações no banco aprovadas.

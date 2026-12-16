@@ -2,6 +2,7 @@ import { MarketingAnalysisButton } from "@/components/admin/MarketingAnalysisBut
 import { MarketingReportTable } from "@/components/admin/MarketingReportTable";
 import { CustomerLtvReport } from "@/components/admin/CustomerLtvReport";
 import { SignupsMetricCard } from "@/components/admin/SignupsMetricCard";
+import { CouponOrdersDialog } from "@/components/admin/CouponOrdersDialog";
 import { LocationSalesReport } from "@/components/admin/LocationSalesReport";
 import { MarketingAttributionReports } from "@/components/admin/MarketingAttributionReports";
 import { MarketingGA4Reports } from "@/components/admin/MarketingGA4Reports";
@@ -508,6 +509,7 @@ const MarketingMetrics: React.FC = () => {
   }, [locationMode, dateRange?.from, dateRange?.to]);
   const [selectedMetric, setSelectedMetric] = useState<DailyMetricKey>("totalVisits");
   const [selectedSalesMetric, setSelectedSalesMetric] = useState<DailySalesMetricKey>("totalRevenue");
+  const [couponOrdersOpen, setCouponOrdersOpen] = useState(false);
   const [chartData, setChartData] = useState<ChartPoint[]>([]);
   const [chartLoading, setChartLoading] = useState(false);
   const [salesChartData, setSalesChartData] = useState<ChartPoint[]>([]);
@@ -1417,7 +1419,11 @@ const MarketingMetrics: React.FC = () => {
                   change={card.change ?? null}
                   isPositive={card.isPositive ?? true}
                   selected={card.metricKey ? selectedSalesMetric === card.metricKey : false}
-                  onClick={card.metricKey ? () => { if (card.metricKey) setSelectedSalesMetric(card.metricKey); } : undefined}
+                  showInfoIcon={card.metricKey === "totalDiscount"}
+                  onClick={card.metricKey ? () => {
+                    setSelectedSalesMetric(card.metricKey!);
+                    if (card.metricKey === "totalDiscount") setCouponOrdersOpen(true);
+                  } : undefined}
 
                 />
               ))}
@@ -2336,6 +2342,17 @@ const MarketingMetrics: React.FC = () => {
         {activeTab === "acquisition" && dateRange?.from && dateRange?.to && <MarketingAttributionReports start={format(dateRange.from, "yyyy-MM-dd")} end={format(dateRange.to, "yyyy-MM-dd")} />}
         {activeTab === "acquisition" && dateRange?.from && dateRange?.to && <section className="mt-8 border-t border-border pt-6"><h2 className="mb-2 text-lg font-semibold">Aparelhos, sistemas e navegadores · Cardápio</h2><p className="mb-4 text-xs text-muted-foreground">Respeita os filtros de período, origem, campanha e localização.</p><DeviceMetrics from={dateRange.from} to={dateRange.to} source={selectedSource !== "todas" ? selectedSource : null} campaign={selectedCampaign !== "campanhas" ? selectedCampaign : null} locField={locationMode !== "todas" ? locationMode : null} locValue={locationMode !== "todas" ? locationValue : null} /></section>}
         {(activeTab === "acquisition" || activeTab === "hours") && dateRange?.from && dateRange?.to && <MarketingGA4Reports start={format(dateRange.from, "yyyy-MM-dd")} end={format(dateRange.to, "yyyy-MM-dd")} mode={activeTab === "hours" ? "hours" : "acquisition"} />}
+        <CouponOrdersDialog
+          open={couponOrdersOpen}
+          onOpenChange={setCouponOrdersOpen}
+          filters={dateRange?.from && dateRange?.to ? {
+            startDate: format(dateRange.from, "yyyy-MM-dd"),
+            endDate: format(dateRange.to, "yyyy-MM-dd"),
+            source: selectedSource === "todas" ? null : selectedSource,
+            campaign: selectedCampaign === "campanhas" ? null : selectedCampaign,
+            location: locationFilter,
+          } : null}
+        />
       </div>
     </div>
   );
