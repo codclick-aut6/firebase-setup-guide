@@ -29,3 +29,6 @@ verify_jwt = false
 
 [functions.reset-password-whatsapp]
 verify_jwt = false
+
+[functions.marketing-ai-analysis]
+verify_jwt = false
