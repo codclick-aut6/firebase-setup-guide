@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.cart_suggestion_add": {
+      "event_schema_version": 1,
+      "description": "Suggested product was actually added to the cart.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "position": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "price": {
+            "type": "number"
+          },
+          "product_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_id",
+          "price",
+          "position"
+        ],
+        "type": "object"
+      }
+    },
+    "project.cart_suggestion_click": {
+      "event_schema_version": 1,
+      "description": "Customer clicked Add on a suggestion card.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "position": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "price": {
+            "type": "number"
+          },
+          "product_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_id",
+          "price",
+          "position"
+        ],
+        "type": "object"
+      }
+    },
+    "project.cart_suggestion_view": {
+      "event_schema_version": 1,
+      "description": "Suggestion block was displayed once during a cart opening.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "suggested_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "suggested_ids"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}
